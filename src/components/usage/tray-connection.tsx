@@ -1,6 +1,5 @@
 import AltRouteRounded from '@mui/icons-material/AltRouteRounded'
 import HubOutlined from '@mui/icons-material/HubOutlined'
-import PublicRounded from '@mui/icons-material/PublicRounded'
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
 import {
   Box,
@@ -19,6 +18,7 @@ import {
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { TunnelMasterLogo } from '@/components/base/tunnelmaster-logo'
 import { useClashMode } from '@/hooks/use-clash'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useSystemProxyState } from '@/hooks/use-system-proxy-state'
@@ -84,8 +84,9 @@ export function TrayConnection({
       ['getRuntimeConfig'],
     ])
   }
-  const open = (page: '/' | '/settings' | '/rules' | '/connections' | '/profile') =>
-    void perform(() => tunnelmasterUsage.open(page))
+  const open = (
+    page: '/' | '/settings' | '/rules' | '/connections' | '/profile',
+  ) => void perform(() => tunnelmasterUsage.open(page))
 
   return (
     <Stack spacing={1.5}>
@@ -112,11 +113,11 @@ export function TrayConnection({
               },
             }}
           >
-            <PublicRounded
+            <TunnelMasterLogo
               sx={{
                 fontSize: 20,
                 flexShrink: 0,
-                color: connected ? 'info.main' : 'text.disabled',
+                color: connected ? 'info.main' : 'text.secondary',
               }}
             />
             <Box>
@@ -124,7 +125,11 @@ export function TrayConnection({
                 TunnelMaster
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                {t(connected ? 'usage.connectedState' : 'usage.disconnectedState')}
+                {t(
+                  connected
+                    ? 'usage.connectedState'
+                    : 'usage.disconnectedState',
+                )}
               </Typography>
             </Box>
           </ButtonBase>
@@ -161,15 +166,23 @@ export function TrayConnection({
         <Tooltip title={t('usage.downloadNow')}>
           <Typography variant="caption" color="text.secondary">
             ↓{' '}
-            <Box component="span" sx={{ color: 'text.primary', fontWeight: 600 }}>
-              {live.data?.sampling ? formatRate(live.data.current_download) : '—'}
+            <Box
+              component="span"
+              sx={{ color: 'text.primary', fontWeight: 600 }}
+            >
+              {live.data?.sampling
+                ? formatRate(live.data.current_download)
+                : '—'}
             </Box>
           </Typography>
         </Tooltip>
         <Tooltip title={t('usage.uploadNow')}>
           <Typography variant="caption" color="text.secondary">
             ↑{' '}
-            <Box component="span" sx={{ color: 'text.primary', fontWeight: 600 }}>
+            <Box
+              component="span"
+              sx={{ color: 'text.primary', fontWeight: 600 }}
+            >
               {live.data?.sampling ? formatRate(live.data.current_upload) : '—'}
             </Box>
           </Typography>

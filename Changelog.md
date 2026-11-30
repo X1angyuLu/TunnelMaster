@@ -54,6 +54,8 @@
 <details>
 <summary><strong> 🚀 优化改进 </strong></summary>
 
+- Refresh the application and menu-bar identity with a custom orbital gateway mark.
+
 **🍎 macOS**
 
 - Prioritize traffic usage in a compact menu panel with a frosted glass background.

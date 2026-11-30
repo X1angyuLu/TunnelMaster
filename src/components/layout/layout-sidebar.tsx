@@ -1,5 +1,4 @@
 import { DragDropProvider, KeyboardSensor, PointerSensor } from '@dnd-kit/react'
-import LanguageRounded from '@mui/icons-material/LanguageRounded'
 import { Box, List, Menu, MenuItem, Typography } from '@mui/material'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +8,7 @@ import { useNavMenuOrder } from '@/pages/_layout/hooks'
 import { navItems } from '@/pages/_navigation'
 
 import { SortableItem } from '../base'
+import { TunnelMasterLogo } from '../base/tunnelmaster-logo'
 
 import { LayoutItem } from './layout-item'
 import { LayoutTraffic } from './layout-traffic'
@@ -122,15 +122,10 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
     <div className="layout-content__left">
       {/* Logo */}
       <div className="the-logo" data-tauri-drag-region="false">
-        <div
-          className="the-logo__brand"
-          data-tauri-drag-region="true"
-        >
-          <LanguageRounded color="primary" />
+        <div className="the-logo__brand" data-tauri-drag-region="true">
+          <TunnelMasterLogo color="primary" />
           {!isCollapsed && (
-            <Typography className="the-logo__name">
-              TunnelMaster
-            </Typography>
+            <Typography className="the-logo__name">TunnelMaster</Typography>
           )}
         </div>
       </div>

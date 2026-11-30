@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { build } from 'vite'
+import svgr from 'vite-plugin-svgr'
 
 const chrome = process.env.TUNNELMASTER_TEST_CHROME
 if (!chrome)
@@ -22,6 +23,7 @@ let chromeLog = ''
 try {
   const output = await build({
     configFile: false,
+    plugins: [svgr()],
     logLevel: 'silent',
     resolve: { alias: { '@': resolve('src') } },
     define: {

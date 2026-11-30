@@ -13,6 +13,48 @@ const MAX_BYPASS_LEN: usize = 8192;
 const MAX_PAC_URL_LEN: usize = 256;
 const PAC_PATH: &str = "/commands/pac";
 
+#[cfg(target_os = "macos")]
+static PREVIOUS: std::sync::Mutex<Option<MacosProxyConfig>> = std::sync::Mutex::new(None);
+
+#[cfg(target_os = "macos")]
+async fn running_proxy_candidate() -> Option<MacosProxyConfig> {
+    if PREVIOUS.lock().ok()?.is_some() {
+        return None;
+    }
+    let (pid, _) = super::manager::CORE_MANAGER.lock().await.running_core_config().await?;
+    let target = tokio::task::spawn_blocking(|| {
+        crate::proxy_ownership::local_snapshot_target(&sysproxy::Sysproxy::snapshot().ok()?)
+    })
+    .await
+    .ok()??;
+    let MacosProxyConfig::Global { port, .. } = &target else {
+        return None;
+    };
+    let output = tokio::time::timeout(
+        Duration::from_secs(1),
+        tokio::process::Command::new("/usr/sbin/lsof")
+            .args([
+                "-nP",
+                "-a",
+                "-p",
+                &pid.to_string(),
+                &format!("-iTCP:{port}"),
+                "-sTCP:LISTEN",
+                "-Fp",
+            ])
+            .kill_on_drop(true)
+            .output(),
+    )
+    .await
+    .ok()?
+    .ok()?;
+    (output.status.success()
+        && String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .any(|line| line == format!("p{pid}")))
+    .then_some(target)
+}
+
 /// Sleeps between attempts to clear a previous owner's proxy while no network service exists.
 /// They add up to 7.75 s; the attempts themselves take extra time.
 const CLEAR_PROXY_RETRY_DELAYS: &[Duration] = &[
@@ -94,10 +136,8 @@ fn explicit_port(authority: &str) -> anyhow::Result<u16> {
 }
 
 #[cfg(target_os = "macos")]
-fn apply_real(config: &MacosProxyConfig) -> anyhow::Result<()> {
+fn apply_real(config: &MacosProxyConfig, running: Option<&MacosProxyConfig>) -> anyhow::Result<()> {
     use crate::proxy_ownership::{auto_discovery_enabled, owns_snapshot};
-    use std::sync::Mutex;
-    static PREVIOUS: Mutex<Option<MacosProxyConfig>> = Mutex::new(None);
     let mut previous = PREVIOUS
         .lock()
         .map_err(|_| anyhow::anyhow!("proxy ownership lock was poisoned"))?;
@@ -108,10 +148,18 @@ fn apply_real(config: &MacosProxyConfig) -> anyhow::Result<()> {
         Err(error) => return Err(error.into()),
     };
     let discovery = auto_discovery_enabled()?;
-    let own = !discovery
-        && previous
-            .as_ref()
-            .is_some_and(|candidate| owns_snapshot(&snapshot, candidate));
+    let owner = (!discovery)
+        .then(|| {
+            previous
+                .as_ref()
+                .into_iter()
+                .chain(running)
+                .find(|candidate| owns_snapshot(&snapshot, candidate))
+                .cloned()
+        })
+        .flatten();
+    let own = owner.is_some();
+    *previous = owner;
     if !own {
         *previous = None;
         if disabled {
@@ -187,8 +235,9 @@ fn apply_proxy_or_direct_with(
 #[cfg(target_os = "macos")]
 pub async fn apply_proxy(config: &MacosProxyConfig) -> anyhow::Result<()> {
     validate_proxy_config(config)?;
+    let running = running_proxy_candidate().await;
     let config = config.clone();
-    tokio::task::spawn_blocking(move || apply_real(&config))
+    tokio::task::spawn_blocking(move || apply_real(&config, running.as_ref()))
         .await
         .context("proxy apply task failed")?
 }
@@ -256,10 +305,13 @@ const fn is_no_active_network_service(_error: &anyhow::Error) -> bool {
 
 #[cfg(target_os = "macos")]
 pub async fn apply_proxy_or_direct(config: Option<&MacosProxyConfig>) -> anyhow::Result<ProxyApplyOutcome> {
+    let running = running_proxy_candidate().await;
     let config = config.cloned();
-    tokio::task::spawn_blocking(move || apply_proxy_or_direct_with(config.as_ref(), apply_real))
-        .await
-        .context("proxy apply task failed")?
+    tokio::task::spawn_blocking(move || {
+        apply_proxy_or_direct_with(config.as_ref(), |config| apply_real(config, running.as_ref()))
+    })
+    .await
+    .context("proxy apply task failed")?
 }
 
 #[cfg(not(target_os = "macos"))]

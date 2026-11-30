@@ -1231,7 +1231,7 @@ dependencies = [
 
 [[package]]
 name = "clash_verge_service_ipc"
-version = "2.7.7"
+version = "2.7.7+tm.1"
 dependencies = [
  "anyhow",
  "kode-bridge",

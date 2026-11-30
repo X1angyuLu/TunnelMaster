@@ -67,8 +67,7 @@ impl TrayState {
         if is_custom_icon {
             return verge.tray_icon.as_ref().is_none_or(|value| value == "monochrome");
         }
-        verge.enable_system_proxy.unwrap_or(false)
-            || (verge.enable_tun_mode.unwrap_or(false) && crate::core::runstate::RUN_STATE.state().tun_capable())
+        true
     }
 
     async fn get_tray_icon(verge: &IVerge) -> (bool, Cow<'_, [u8]>) {

@@ -105,7 +105,7 @@
   "tunNeedsService": "在设置中安装服务组件后可开启 TUN。",
   "rulesAction": "规则",
   "connectionsAction": "连接记录",
-  "settingsAction": "设置",
+  "settingsAction": "软件设置",
   "actionFailed": "操作未能完成。",
   "actionBusy": "内核正在切换，请稍后重试。",
   "profilesAction": "配置",

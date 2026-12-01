@@ -74,6 +74,11 @@ async fn resolve_setup() {
     }
     Config::verify_config_initialization().await;
 
+    #[cfg(target_os = "macos")]
+    logging_error!(
+        Type::Setup,
+        crate::tunnelmaster_traffic::panel::install_settings_menu(Handle::app_handle()).await
+    );
     init_silent_updater().await;
 
     // Live before the core starts, so a service appearing mid-start is not missed.

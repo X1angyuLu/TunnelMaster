@@ -420,7 +420,9 @@ async function run() {
     'Escape did not hide the tray with a selected chart sample',
   )
   check(!openedMain, 'Inspecting tray history opened the main window')
-  button('Settings')?.click()
+  document
+    .querySelector<HTMLButtonElement>('[aria-label="App settings"]')
+    ?.click()
   await waitFor(
     () => openedPage === '/settings',
     'Settings action did not request the settings page',

@@ -11,6 +11,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'vite'
 import svgr from 'vite-plugin-svgr'
 
+const settingsTest = process.env.TUNNELMASTER_SETTINGS_TEST === '1'
+const viewportWidth = settingsTest ? Number(process.env.TUNNELMASTER_SETTINGS_WIDTH ?? 1000) : 320
 const chrome = process.env.TUNNELMASTER_TEST_CHROME
 if (!chrome)
   throw new Error('Set TUNNELMASTER_TEST_CHROME to a Chrome executable.')
@@ -25,7 +27,7 @@ try {
     configFile: false,
     plugins: [svgr()],
     logLevel: 'silent',
-    resolve: { alias: { '@': resolve('src') } },
+    resolve: { alias: { '@': resolve('src'), '@root': resolve('.'), 'monaco-editor/esm/vs/editor/editor.worker.js': 'monaco-editor/editor/editor.worker' } },
     define: {
       OS_PLATFORM: JSON.stringify(process.platform),
       'process.env.NODE_ENV': '"production"',
@@ -35,7 +37,7 @@ try {
       lib: {
         entry: fileURLToPath(
           new URL(
-            '../src/components/usage/usage.browser-fixture.tsx',
+            settingsTest ? '../src/components/setting/preferences/settings.browser-fixture.tsx' : '../src/components/usage/usage.browser-fixture.tsx',
             import.meta.url,
           ),
         ),
@@ -48,6 +50,7 @@ try {
     (file) => file.type === 'chunk' && file.isEntry,
   )
   if (!chunk) throw new Error('Missing fixture entry')
+  const styles = output[0].output.filter((file) => file.type === 'asset' && file.fileName.endsWith('.css')).map((file) => String(file.source)).join('\n')
   const page = join(directory, 'index.html')
   const shell = await readFile(
     new URL('../src/index.html', import.meta.url),
@@ -56,6 +59,7 @@ try {
   await writeFile(
     page,
     shell
+      .replace('</head>', `<style>${styles}</style></head>`)
       .replace('<div id="root"></div>', '<div id="root"><main></main></div>')
       .replace(/<script type="module"[^>]*><\/script>/u, ''),
   )
@@ -151,13 +155,16 @@ try {
   await send(
     'Emulation.setDeviceMetricsOverride',
     {
-      width: 320,
-      height: 440,
+      width: viewportWidth,
+      height: settingsTest ? 900 : 440,
       deviceScaleFactor: 2,
       mobile: false,
     },
     sessionId,
   )
+  if (settingsTest && process.env.TUNNELMASTER_SETTINGS_DARK === '1') {
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sessionId)
+  }
   const { errorText } = await send(
     'Page.navigate',
     { url: pathToFileURL(page).href },
@@ -190,12 +197,12 @@ try {
   )
   if (process.env.TUNNELMASTER_USAGE_SCREENSHOT) {
     const measured = await evaluate(
-      'Math.min(900, Math.ceil(document.querySelector("[data-usage-panel-content]").getBoundingClientRect().height + 30))',
+      settingsTest ? '900' : 'Math.min(900, Math.ceil(document.querySelector("[data-usage-panel-content]").getBoundingClientRect().height + 30))',
     )
     await send(
       'Emulation.setDeviceMetricsOverride',
       {
-        width: 320,
+        width: viewportWidth,
         height: measured.result.value,
         deviceScaleFactor: 2,
         mobile: false,
@@ -212,7 +219,7 @@ try {
       Buffer.from(screenshot.data, 'base64'),
     )
   }
-  console.log('Usage browser regression passed')
+  console.log(settingsTest ? 'Settings browser regression passed' : 'Usage browser regression passed')
 } catch (error) {
   if (chromeLog) console.error(chromeLog)
   throw error

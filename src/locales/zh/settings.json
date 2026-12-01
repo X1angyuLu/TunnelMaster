@@ -1,4 +1,108 @@
 {
+  "preferences": {
+    "subtitle": "连接、菜单栏与流量记录，按你的习惯设置。",
+    "search": "搜索设置…",
+    "navigation": "设置分类",
+    "noResults": "没有匹配的设置，试试其他关键词。",
+    "appearance": "外观与语言",
+    "startup": "启动与快捷键",
+    "customAppearance": "自定义外观",
+    "configure": "配置",
+    "open": "打开",
+    "view": "查看",
+    "manage": "管理",
+    "copy": "复制",
+    "connectionControl": "连接控制",
+    "connectionHint": "系统代理接管支持代理的应用；TUN 模式接管设备流量。",
+    "systemProxyDetails": "系统代理选项",
+    "tunDetails": "TUN 与 DNS 选项",
+    "routing": "配置与分流",
+    "routingHint": "分流偏好按配置保存。在这里管理当前 VPN 配置及直连、代理规则。",
+    "profiles": "VPN 配置",
+    "rules": "分流规则",
+    "advancedNetwork": "高级网络选项",
+    "menuBehavior": "菜单栏",
+    "showMain": "打开主窗口",
+    "showMenu": "打开快捷菜单",
+    "doNothing": "不执行操作",
+    "traySpeed": "菜单栏显示速率",
+    "traySpeedHint": "在应用图标旁显示实时上传和下载速率。",
+    "homeChart": "首页显示速率图表",
+    "history": "本机历史记录",
+    "historyHint": "退出重开后记录连续保留，数据存储在这台 Mac 上。",
+    "retention": "记录保留时间",
+    "retentionHint": "本机流量记录最多保留一年。",
+    "oneYear": "1 年",
+    "historyDashboard": "流量历史与图表",
+    "serverMonitoring": "服务器监控",
+    "serverHint": "DigitalOcean 服务器用量包含多端流量，与这台 Mac 的本机记录分开统计。",
+    "monitoringUnavailable": "暂时无法读取服务器监控设置。",
+    "monitoringServer": "监控服务器",
+    "notConfigured": "尚未配置",
+    "credentialStorage": "凭据保存位置",
+    "localCredentials": "这台 Mac 的私有文件",
+    "keychainCredentials": "macOS 钥匙串",
+    "monitoringCredentials": "服务器与监控凭据",
+    "currentVersion": "当前版本 {{version}}",
+    "stableChannel": "正式版",
+    "updateSchedule": "TunnelMaster 启动约 10 秒后检查，运行期间每 6 小时再检查一次。",
+    "checking": "正在检查…",
+    "upToDate": "当前已是最新版本",
+    "availableVersion": "查看 {{version}} 版",
+    "updateFailed": "检查更新失败。",
+    "automaticUpdates": "自动更新",
+    "autoCheckHint": "后台检查、下载并验证新发布版本。",
+    "releaseNotes": "版本更新记录",
+    "incrementalHint": "有匹配的基础包时使用增量下载，否则下载完整签名安装包。更新在下次启动时安装，不会在使用中强制重启。",
+    "configuration": "配置与备份",
+    "diagnostics": "诊断与高级选项",
+    "version": "软件版本",
+    "engine": "代理内核",
+    "engineHint": "使用 Mihomo，支持 WireGuard 配置和规则分流，基于 Clash Verge Rev 开发。",
+    "privacy": "数据保存",
+    "privacyHint": "VPN 配置和本机记录保存在这台 Mac 上；服务器用量从你配置的 DigitalOcean 账户读取。",
+    "project": "项目",
+    "source": "源代码",
+    "help": "使用说明",
+    "license": "开源许可",
+    "theme": {
+      "system": "跟随系统",
+      "light": "浅色",
+      "dark": "深色"
+    },
+    "categories": {
+      "general": {
+        "title": "常规",
+        "description": "语言、外观、启动方式和快捷键。修改后自动保存。",
+        "keywords": "语言 外观 主题 颜色 开机 自启 登录 静默 启动 快捷键 开机自启 快捷键"
+      },
+      "connection": {
+        "title": "连接与分流",
+        "description": "管理连接方式、VPN 配置和直连代理规则。",
+        "keywords": "vpn 系统代理 tun dns 分流 规则 配置 ipv6 端口 网络 内核 mihomo"
+      },
+      "statistics": {
+        "title": "菜单栏与统计",
+        "description": "菜单栏行为、本机长期记录和服务器流量监控。",
+        "keywords": "菜单栏 速率 流量 统计 历史 记录 保留 服务器 digitalocean token 凭据 存储 记录保留时间 监控凭据"
+      },
+      "updates": {
+        "title": "软件更新",
+        "description": "检查新版本，选择 TunnelMaster 的自动更新方式。",
+        "keywords": "更新 版本 发布 检查 自动 增量 下载 安装 检查更新 自动更新 软件升级"
+      },
+      "advanced": {
+        "title": "高级",
+        "description": "备份配置、查看日志与排查运行问题。",
+        "keywords": "备份 配置 文件 目录 日志 诊断 开发者 轻量"
+      },
+      "about": {
+        "title": "关于",
+        "description": "TunnelMaster：开源代理客户端与持续流量统计。",
+        "keywords": "关于 版本 许可 源码 github 帮助 隐私"
+      }
+    }
+  },
   "page": {
     "actions": {
       "manual": "使用手册",

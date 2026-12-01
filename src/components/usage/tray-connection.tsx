@@ -6,6 +6,7 @@ import {
   Button,
   ButtonBase,
   FormControlLabel,
+  IconButton,
   MenuItem,
   Stack,
   Switch,
@@ -133,6 +134,16 @@ export function TrayConnection({
               </Typography>
             </Box>
           </ButtonBase>
+        </Tooltip>
+        <Tooltip title={t('usage.settingsAction')}>
+          <IconButton
+            size="small"
+            aria-label={t('usage.settingsAction')}
+            disabled={busy}
+            onClick={() => open('/settings')}
+          >
+            <SettingsOutlined sx={{ fontSize: 17 }} />
+          </IconButton>
         </Tooltip>
         <FormControlLabel
           sx={{ m: 0, gap: 0.5 }}

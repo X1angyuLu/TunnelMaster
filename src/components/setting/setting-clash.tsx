@@ -30,10 +30,11 @@ import { WebUIViewer } from './mods/web-ui-viewer'
 const isWIN = getSystem() === 'windows'
 
 interface Props {
+  title?: string
   onError: (err: Error) => void
 }
 
-const SettingClash = ({ onError }: Props) => {
+const SettingClash = ({ onError, title }: Props) => {
   const { t } = useTranslation()
 
   const { clash, version, mutateClash, patchClash } = useClash()
@@ -123,7 +124,7 @@ const SettingClash = ({ onError }: Props) => {
   }
 
   return (
-    <SettingList title={t('settings.sections.clash.title')}>
+    <SettingList title={title ?? t('settings.sections.clash.title')}>
       <WebUIViewer ref={webRef} />
       <ClashPortViewer ref={portRef} />
       <ControllerViewer ref={ctrlRef} />

@@ -19,6 +19,10 @@
        scripts-workflow/group_platforms.sh regroups, --check verifies
      HTML comments are stripped by the update dialog's sanitizer and hidden on
      GitHub, so they never reach users. -->
+## v1.0.1
+
+- 新增 TunnelMaster 分类设置页：集中管理连接、菜单栏、统计和更新，支持搜索与快捷入口。
+
 ## v1.0.0
 
 - 启用 TunnelMaster 独立版本编号，从 1.0.0 开始。

@@ -1,4 +1,108 @@
 {
+  "preferences": {
+    "subtitle": "Preferences for your connection, menu bar and usage history.",
+    "search": "Search settings…",
+    "navigation": "Settings categories",
+    "noResults": "No matching settings. Try another keyword.",
+    "appearance": "Appearance & language",
+    "startup": "Startup & shortcuts",
+    "customAppearance": "Customize appearance",
+    "configure": "Configure",
+    "open": "Open",
+    "view": "View",
+    "manage": "Manage",
+    "copy": "Copy",
+    "connectionControl": "Connection",
+    "connectionHint": "Use the system proxy for compatible applications, or TUN for device-wide routing.",
+    "systemProxyDetails": "System proxy options",
+    "tunDetails": "TUN & DNS options",
+    "routing": "Profiles & routing",
+    "routingHint": "Routing preferences belong to each profile. Manage the active profile and its direct/proxy rules here.",
+    "profiles": "VPN profiles",
+    "rules": "Routing rules",
+    "advancedNetwork": "Advanced network options",
+    "menuBehavior": "Menu bar",
+    "showMain": "Open main window",
+    "showMenu": "Open quick menu",
+    "doNothing": "Do nothing",
+    "traySpeed": "Show speed in the menu bar",
+    "traySpeedHint": "Display live upload and download rates beside the app icon.",
+    "homeChart": "Show speed chart on the home page",
+    "history": "Local history",
+    "historyHint": "History continues across app launches and stays on this Mac.",
+    "retention": "History retention",
+    "retentionHint": "Local traffic records are kept for up to one year.",
+    "oneYear": "1 year",
+    "historyDashboard": "Traffic history & charts",
+    "serverMonitoring": "Server monitoring",
+    "serverHint": "DigitalOcean server usage includes traffic from all your devices. It is separate from the Mac’s local history.",
+    "monitoringUnavailable": "Server monitoring settings could not be read.",
+    "monitoringServer": "Selected server",
+    "notConfigured": "Not configured",
+    "credentialStorage": "Credential storage",
+    "localCredentials": "Private file on this Mac",
+    "keychainCredentials": "macOS Keychain",
+    "monitoringCredentials": "Server & monitoring credentials",
+    "currentVersion": "Current version {{version}}",
+    "stableChannel": "Stable",
+    "updateSchedule": "Checks about 10 seconds after launch, then every 6 hours while TunnelMaster is running.",
+    "checking": "Checking…",
+    "upToDate": "You’re up to date",
+    "availableVersion": "View version {{version}}",
+    "updateFailed": "Could not check for updates.",
+    "automaticUpdates": "Automatic updates",
+    "autoCheckHint": "Download and verify new releases in the background.",
+    "releaseNotes": "Release notes",
+    "incrementalHint": "Uses an incremental download when a matching baseline exists; otherwise downloads the complete signed installer. Updates install on the next launch without forcing a restart during use.",
+    "configuration": "Configuration & backup",
+    "diagnostics": "Diagnostics & advanced options",
+    "version": "App version",
+    "engine": "Proxy engine",
+    "engineHint": "Mihomo, with WireGuard profiles and rule-based routing. Built on Clash Verge Rev.",
+    "privacy": "Your data",
+    "privacyHint": "VPN profiles and local history stay on this Mac. Server usage is retrieved from your configured DigitalOcean account.",
+    "project": "Project",
+    "source": "Source code",
+    "help": "User guide",
+    "license": "Open-source license",
+    "theme": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "categories": {
+      "general": {
+        "title": "General",
+        "description": "Language, appearance, startup and keyboard shortcuts. Changes save automatically.",
+        "keywords": "language appearance theme launch login silent shortcut startup"
+      },
+      "connection": {
+        "title": "Connection & routing",
+        "description": "Connection controls, VPN profiles and routing preferences.",
+        "keywords": "vpn system proxy tun dns routing rules profile ipv6 port network kernel mihomo"
+      },
+      "statistics": {
+        "title": "Menu bar & usage",
+        "description": "Menu bar behavior, persistent local history and server monitoring.",
+        "keywords": "menu bar speed traffic statistics history retention server digitalocean token credentials storage"
+      },
+      "updates": {
+        "title": "Software updates",
+        "description": "Check for new releases and choose how TunnelMaster stays up to date.",
+        "keywords": "update version release check automatic incremental download install"
+      },
+      "advanced": {
+        "title": "Advanced",
+        "description": "Back up configuration, inspect logs and troubleshoot the application.",
+        "keywords": "backup config file folder logs diagnostics developer lightweight"
+      },
+      "about": {
+        "title": "About",
+        "description": "TunnelMaster is an open-source proxy client with persistent traffic insights.",
+        "keywords": "about version license source github help privacy"
+      }
+    }
+  },
   "page": {
     "actions": {
       "manual": "Manual",

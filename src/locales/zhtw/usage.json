@@ -105,7 +105,7 @@
   "tunNeedsService": "在設定中安裝服務元件後可啟用 TUN。",
   "rulesAction": "規則",
   "connectionsAction": "連線紀錄",
-  "settingsAction": "設定",
+  "settingsAction": "軟體設定",
   "actionFailed": "操作未能完成。",
   "actionBusy": "核心正在切換，請稍後重試。",
   "profilesAction": "設定檔",

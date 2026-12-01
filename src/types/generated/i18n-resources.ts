@@ -1270,6 +1270,110 @@ export interface TranslationResources {
         actionsGroupLabel: string
         title: string
       }
+      preferences: {
+        advancedNetwork: string
+        appearance: string
+        autoCheckHint: string
+        automaticUpdates: string
+        availableVersion: string
+        categories: {
+          about: {
+            description: string
+            keywords: string
+            title: string
+          }
+          advanced: {
+            description: string
+            keywords: string
+            title: string
+          }
+          connection: {
+            description: string
+            keywords: string
+            title: string
+          }
+          general: {
+            description: string
+            keywords: string
+            title: string
+          }
+          statistics: {
+            description: string
+            keywords: string
+            title: string
+          }
+          updates: {
+            description: string
+            keywords: string
+            title: string
+          }
+        }
+        checking: string
+        configuration: string
+        configure: string
+        connectionControl: string
+        connectionHint: string
+        copy: string
+        credentialStorage: string
+        currentVersion: string
+        customAppearance: string
+        diagnostics: string
+        doNothing: string
+        engine: string
+        engineHint: string
+        help: string
+        history: string
+        historyDashboard: string
+        historyHint: string
+        homeChart: string
+        incrementalHint: string
+        keychainCredentials: string
+        license: string
+        localCredentials: string
+        manage: string
+        menuBehavior: string
+        monitoringCredentials: string
+        monitoringServer: string
+        monitoringUnavailable: string
+        navigation: string
+        noResults: string
+        notConfigured: string
+        oneYear: string
+        open: string
+        privacy: string
+        privacyHint: string
+        profiles: string
+        project: string
+        releaseNotes: string
+        retention: string
+        retentionHint: string
+        routing: string
+        routingHint: string
+        rules: string
+        search: string
+        serverHint: string
+        serverMonitoring: string
+        showMain: string
+        showMenu: string
+        source: string
+        stableChannel: string
+        startup: string
+        subtitle: string
+        systemProxyDetails: string
+        theme: {
+          dark: string
+          light: string
+          system: string
+        }
+        traySpeed: string
+        traySpeedHint: string
+        tunDetails: string
+        updateFailed: string
+        updateSchedule: string
+        upToDate: string
+        version: string
+        view: string
+      }
       sections: {
         appearance: {
           dark: string

@@ -2,6 +2,8 @@
 
 TunnelMaster 是基于 [Clash Verge Rev v2.5.10](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/v2.5.10) 的开源 macOS 代理客户端。它使用 Mihomo 运行系统代理、TUN、DNS 分流及订阅配置，并在同一个应用中提供本机和服务器侧的流量统计。
 
+TunnelMaster 从 **1.0.0** 开始使用独立版本号；此前的 2.x 编号属于继承版本及更新验证版本。
+
 ## 日常使用
 
 - 在「订阅」中导入 Clash 配置、订阅链接或单个 WireGuard `.conf`。也可一键导入原生 TunnelMaster 保存的 WireGuard 配置和分流偏好。导入的 WireGuard 配置会作为独立条目出现，选中配置后可直接切换规则或全局模式。

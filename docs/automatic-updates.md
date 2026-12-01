@@ -1,10 +1,12 @@
 # Automatic updates
 
+TunnelMaster uses its own version sequence starting at 1.0.0. Legacy 2.x builds predate this reset. The 1.0.0 baseline is installed once manually; version checks continue to reject downgrades. The publisher explicitly marks each new release as latest, so the update feed follows this sequence rather than the legacy numbers.
+
 TunnelMaster checks its own GitHub Releases at launch and every six hours. It downloads updates in the background and verifies their Ed25519 signature and signed version. By default it installs a downloaded update on the next launch, before starting the core. It never forces an application restart during a VPN session. Settings → Miscellaneous provides separate switches for checking and automatic installation; turning off automatic installation keeps the launch-time confirmation and manual update button.
 
 On macOS the startup installer replaces the GUI bundle and restarts it without asking the helper to stop its running service core. Application data, profiles and traffic history stay outside the bundle. Startup of the updated app still follows the normal core/service compatibility checks; this is not a promise of uninterrupted networking across a core or helper upgrade.
 
-When a release has a matching delta, the updater uses the previous installer archive as a Zstandard dictionary. It checks the base version and SHA-256, bounds the download and reconstructed size, then verifies the reconstructed full installer's release signature. Any missing baseline, reconstruction or signature failure falls back to the signed full download. Only the immediately previous release receives a delta. Skipped versions use the full installer. The installed archive is retained locally as the next baseline (one archive, up to 512 MiB).
+When a release has a matching delta, the updater uses the previous installer archive as a Zstandard dictionary. It checks the base version and SHA-256, bounds the download and reconstructed size, then verifies the reconstructed full installer's release signature. Any missing baseline, reconstruction or signature failure falls back to the signed full download. Only the immediately previous, lower-version release receives a delta. Skipped versions use the full installer. The installed archive is retained locally as the next baseline (one archive, up to 512 MiB).
 
 ## Publishing from main
 

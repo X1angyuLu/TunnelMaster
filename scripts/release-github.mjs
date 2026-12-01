@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { compareVersions } from 'compare-versions'
 
 import { normalizeArchive } from './lib/update-archive.mjs'
 
@@ -172,7 +173,7 @@ if (!previousArchive) {
     )
   }
 }
-if (previousArchive) {
+if (previousArchive && compareVersions(previousVersion, version) < 0) {
   const patch = path.join(
     output,
     `TunnelMaster_${previousVersion}_to_${version}_${arch}.zst`,

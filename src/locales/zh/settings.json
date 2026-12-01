@@ -412,6 +412,8 @@
         "appLogMaxCount": "应用日志最大数量",
         "autoCloseConnections": "自动关闭连接",
         "autoCheckUpdate": "自动检查更新",
+        "autoInstallUpdate": "自动安装更新",
+        "autoInstallUpdateHint": "后台下载并验签，下次启动时自动安装，不强制中断连接。",
         "enableBuiltinEnhanced": "内置增强功能",
         "proxyLayoutColumns": "代理页布局列数",
         "autoLogClean": "自动清理日志",

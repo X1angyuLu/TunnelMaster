@@ -1139,6 +1139,8 @@ export interface TranslationResources {
             autoCloseConnections: string
             autoDelayDetection: string
             autoDelayDetectionInterval: string
+            autoInstallUpdate: string
+            autoInstallUpdateHint: string
             autoLogClean: string
             defaultLatencyTest: string
             defaultLatencyTimeout: string

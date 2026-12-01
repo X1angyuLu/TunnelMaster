@@ -1,5 +1,5 @@
 {
-  "version": "2.5.10",
+  "version": "2.6.1",
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "bundle": {
     "active": true,
@@ -17,7 +17,7 @@
     "copyright": "GNU General Public License v3.0",
     "category": "DeveloperTool",
     "shortDescription": "TunnelMaster",
-    "createUpdaterArtifacts": false
+    "createUpdaterArtifacts": true
   },
   "build": {
     "beforeBuildCommand": "pnpm run web:build",
@@ -30,8 +30,11 @@
   "identifier": "com.x1angyulu.TunnelMaster.verge",
   "plugins": {
     "updater": {
-      "pubkey": "",
-      "endpoints": []
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZGREZDMDhGQ0EyOTQwRDEKUldUUlFDbktqOERmLzlxNW5tNWFKN0JIcjZxMllsaUdZV2RnZG5XbTNlZitWT1JDNWI3Q242eDUK",
+      "endpoints": [
+        "https://github.com/X1angyuLu/TunnelMaster/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true
     },
     "deep-link": {
       "desktop": {

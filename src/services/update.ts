@@ -7,6 +7,8 @@ import { compareVersions as compareSemver } from 'compare-versions'
 
 import { version as appVersion } from '@root/package.json'
 
+import { getVergeConfig } from './cmds'
+
 const SEMVER_FULL_REGEX =
   /^\d+(?:\.\d+){1,2}(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 const SEMVER_SEARCH_REGEX =
@@ -72,7 +74,11 @@ const localVersionNormalized = normalizeVersion(appVersion)
 export const checkUpdateSafe = async (
   options?: CheckOptions,
 ): Promise<Update | null> => {
-  const result = await check(options ?? {})
+  const config = await getVergeConfig()
+  const proxy = config.enable_system_proxy
+    ? `http://127.0.0.1:${config.verge_mixed_port ?? 17897}`
+    : undefined
+  const result = await check({ proxy, timeout: 30000, ...options })
   if (!result) return null
 
   const remoteVersion = resolveRemoteVersion(result)

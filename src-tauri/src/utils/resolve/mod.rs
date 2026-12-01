@@ -74,6 +74,8 @@ async fn resolve_setup() {
     }
     Config::verify_config_initialization().await;
 
+    init_silent_updater().await;
+
     // Live before the core starts, so a service appearing mid-start is not missed.
     #[cfg(target_os = "macos")]
     crate::core::network_watch::start();
@@ -89,7 +91,6 @@ async fn resolve_setup() {
         init_hotkey(),
         init_auto_lightweight_boot(),
         init_auto_backup(),
-        init_silent_updater(),
     );
 
     crate::tunnelmaster_traffic::start();
@@ -180,7 +181,10 @@ async fn init_silent_updater() {
     // Install cached updates before starting background checks.
     if SilentUpdater::global().try_install_on_startup(app_handle).await {
         logging!(info, Type::Setup, "Update installed at startup, restarting...");
-        feat::restart_app().await;
+        // The service core belongs to the helper and survives this GUI-only restart.
+        Handle::global().set_is_exiting();
+        server::shutdown_embedded_server();
+        app_handle.restart();
     }
 
     let app_handle = app_handle.clone();

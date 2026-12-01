@@ -1,6 +1,6 @@
 {
   "name": "clash-verge",
-  "version": "2.5.10",
+  "version": "2.6.1",
   "license": "GPL-3.0-only",
   "scripts": {
     "prepare": "husky || true",
@@ -40,7 +40,8 @@
     "perf:build": "node scripts/perf/build.mjs",
     "perf:run": "node scripts/perf/run.mjs",
     "perf:compare": "node scripts/perf/compare.mjs",
-    "perf:test": "node --test scripts/perf/report.test.mjs"
+    "perf:test": "node --test scripts/perf/report.test.mjs",
+    "release:github": "node scripts/release-github.mjs"
   },
   "dependencies": {
     "@dnd-kit/collision": "^0.5.0",

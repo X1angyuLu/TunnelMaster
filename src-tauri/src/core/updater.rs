@@ -1,4 +1,10 @@
-use crate::{config::Config, singleton, utils::dirs};
+mod delta;
+
+use crate::{
+    config::{Config, MixedPort},
+    singleton,
+    utils::dirs,
+};
 use anyhow::{Context as _, Result};
 use chrono::Utc;
 use clash_verge_logging::{Type, logging};
@@ -16,6 +22,7 @@ pub struct SilentUpdater {
     update_ready: AtomicBool,
     manual_cancel: Mutex<Option<CancellationToken>>,
     background_cancel: Mutex<Option<CancellationToken>>,
+    install_lock: tokio::sync::Mutex<()>,
 }
 
 singleton!(SilentUpdater, SILENT_UPDATER);
@@ -26,6 +33,7 @@ impl SilentUpdater {
             update_ready: AtomicBool::new(false),
             manual_cancel: Mutex::new(None),
             background_cancel: Mutex::new(None),
+            install_lock: tokio::sync::Mutex::const_new(()),
         }
     }
 
@@ -130,13 +138,6 @@ impl SilentUpdater {
 /// The cache directory is user-writable and feeds an elevated installer, so it is re-verified
 /// with the same rules `Update::download` applies.
 fn verify_signature(app_handle: &tauri::AppHandle, bytes: &[u8], signature: &str, version: &str) -> Result<()> {
-    use base64::Engine as _;
-
-    let decode = |value: &str| -> Result<String> {
-        Ok(String::from_utf8(
-            base64::engine::general_purpose::STANDARD.decode(value)?,
-        )?)
-    };
     let config: tauri_plugin_updater::Config = serde_json::from_value(
         app_handle
             .config()
@@ -147,7 +148,23 @@ fn verify_signature(app_handle: &tauri::AppHandle, bytes: &[u8], signature: &str
             .context("updater is not configured")?,
     )?;
 
-    let public_key = minisign_verify::PublicKey::decode(&decode(&config.pubkey)?)?;
+    verify_bytes(bytes, &config.pubkey, signature, version, config.require_signed_version)
+}
+
+fn verify_bytes(
+    bytes: &[u8],
+    pubkey: &str,
+    signature: &str,
+    version: &str,
+    require_signed_version: bool,
+) -> Result<()> {
+    use base64::Engine as _;
+    let decode = |value: &str| -> Result<String> {
+        Ok(String::from_utf8(
+            base64::engine::general_purpose::STANDARD.decode(value)?,
+        )?)
+    };
+    let public_key = minisign_verify::PublicKey::decode(&decode(pubkey)?)?;
     let signature = minisign_verify::Signature::decode(&decode(signature)?)?;
     public_key
         .verify(bytes, &signature, true)
@@ -162,7 +179,7 @@ fn verify_signature(app_handle: &tauri::AppHandle, bytes: &[u8], signature: &str
             signed.trim_start_matches('v') == version,
             "signed for v{signed}, not v{version}"
         ),
-        None => anyhow::ensure!(!config.require_signed_version, "signature carries no version"),
+        None => anyhow::ensure!(!require_signed_version, "signature carries no version"),
     }
     Ok(())
 }
@@ -310,11 +327,35 @@ async fn download_from(
     }
 }
 
+async fn download_update(
+    app: &tauri::AppHandle,
+    update: &Update,
+    on_event: impl Fn(DownloadEvent) + Sync,
+) -> Result<Vec<u8>> {
+    match delta::download(update, &on_event).await {
+        Ok(Some(bytes)) => match verify_signature(app, &bytes, &update.signature, &update.version) {
+            Ok(()) => return Ok(bytes),
+            Err(error) => logging!(
+                warn,
+                Type::System,
+                "Delta signature rejected: {error:#}; using full download"
+            ),
+        },
+        Ok(None) => {}
+        Err(error) => logging!(info, Type::System, "Delta unavailable: {error:#}; using full download"),
+    }
+    download(update, on_event).await
+}
+
 impl SilentUpdater {
     /// Checks the server; Windows receives `/LANG` to suppress the NSIS language dialog,
     /// see `packages/windows/installer.nsi`.
     async fn check(app_handle: &tauri::AppHandle) -> Result<Option<Update>> {
-        let updater_builder = app_handle.updater_builder();
+        let mut updater_builder = app_handle.updater_builder().timeout(Duration::from_secs(30));
+        if Config::verge().await.latest_arc().enable_system_proxy.unwrap_or(false) {
+            updater_builder =
+                updater_builder.proxy(format!("http://127.0.0.1:{}", MixedPort::desired().await).parse()?);
+        }
         #[cfg(target_os = "windows")]
         let updater_builder = {
             let verge_lang = Config::verge().await.latest_arc().language.clone();
@@ -325,11 +366,21 @@ impl SilentUpdater {
     }
 
     async fn install(update: Update, bytes: Vec<u8>) -> Result<()> {
-        Ok(tokio::task::spawn_blocking(move || update.install(&bytes)).await??)
+        let version = update.version.clone();
+        tokio::task::spawn_blocking(move || {
+            update.install(&bytes)?;
+            if let Err(error) = delta::save_baseline(&bytes, &version) {
+                logging!(warn, Type::System, "Could not retain delta baseline: {error:#}");
+            }
+            Ok::<_, anyhow::Error>(())
+        })
+        .await??;
+        Ok(())
     }
 
-    /// Installs a newer cached update before normal startup, if the user confirms.
+    /// Installs a verified update before the core starts; manual mode asks first.
     pub async fn try_install_on_startup(&self, app_handle: &tauri::AppHandle) -> bool {
+        let _install = self.install_lock.lock().await;
         if !Config::verge().await.latest_arc().auto_check_update.unwrap_or(true) {
             Self::delete_cache();
             return false;
@@ -359,13 +410,13 @@ impl SilentUpdater {
         logging!(
             info,
             Type::System,
-            "Update cache version ({}) > current ({}), asking user to install",
+            "Update cache version ({}) > current ({}), preparing startup install",
             cached_version,
             current_version
         );
 
-        // Preserve the cache when skipped so the next launch asks again.
-        if !Self::ask_user_to_install(app_handle, cached_version).await {
+        let auto_install = Config::verge().await.latest_arc().auto_install_update.unwrap_or(true);
+        if !auto_install && !Self::ask_user_to_install(app_handle, cached_version).await {
             logging!(info, Type::System, "User skipped update install, starting normally");
             return false;
         }
@@ -400,12 +451,8 @@ impl SilentUpdater {
 
         Self::show_update_splash(app_handle, &version);
 
-        // `install()` may hang (#2558); on Windows NSIS can take over without returning.
-        let install = tokio::time::timeout(std::time::Duration::from_secs(30), Self::install(update, bytes));
-        match install
-            .await
-            .unwrap_or_else(|_| Err(anyhow::anyhow!("install timed out (30s)")))
-        {
+        // A blocking installer cannot be cancelled safely after it starts swapping bundles.
+        match Self::install(update, bytes).await {
             Ok(()) => {
                 logging!(info, Type::System, "Update v{version} install triggered at startup");
                 Self::delete_cache();
@@ -431,6 +478,7 @@ impl SilentUpdater {
         version: &str,
         on_event: impl Fn(DownloadEvent) + Sync,
     ) -> Result<bool> {
+        let _install = self.install_lock.lock().await;
         let cancel = CancellationToken::new();
         *self.manual_cancel.lock() = Some(cancel.clone());
         let prepared = tokio::select! {
@@ -462,7 +510,7 @@ impl SilentUpdater {
             .with_context(|| format!("v{version} is no longer offered"))?;
         let bytes = match Self::verified_cache(app_handle, &update) {
             Some(bytes) => bytes,
-            None => download(&update, on_event).await?,
+            None => download_update(app_handle, &update, on_event).await?,
         };
         Ok((update, bytes))
     }
@@ -516,7 +564,7 @@ impl SilentUpdater {
         use tauri::{WebviewUrl, WebviewWindowBuilder};
 
         let window = match WebviewWindowBuilder::new(app_handle, "update-splash", WebviewUrl::App("index.html".into()))
-            .title("Clash Verge - Updating")
+            .title("TunnelMaster - Updating")
             .inner_size(300.0, 180.0)
             .resizable(false)
             .maximizable(false)
@@ -610,8 +658,7 @@ impl SilentUpdater {
 
         logging!(info, Type::System, "Silent updater: checking for updates...");
 
-        let updater = app_handle.updater()?;
-        let update = match updater.check().await {
+        let update = match Self::check(app_handle).await {
             Ok(Some(update)) => update,
             Ok(None) => {
                 logging!(info, Type::System, "Silent updater: no update available");
@@ -646,7 +693,7 @@ impl SilentUpdater {
         } else {
             logging!(info, Type::System, "Silent updater: downloading v{version}...");
             let downloaded = tokio::select! {
-                bytes = download(&update, |_| {}) => Some(bytes),
+                bytes = download_update(app_handle, &update, |_| {}) => Some(bytes),
                 () = cancel.cancelled() => None,
             };
             let Some(bytes) = downloaded else {
@@ -691,7 +738,21 @@ impl SilentUpdater {
                 logging!(warn, Type::System, "Silent updater: cycle error: {e}");
             }
 
-            tokio::time::sleep(std::time::Duration::from_secs(24 * 60 * 60)).await;
+            tokio::time::sleep(std::time::Duration::from_secs(6 * 60 * 60)).await;
         }
+    }
+}
+
+#[cfg(test)]
+mod signature_tests {
+    use super::*;
+    #[test]
+    fn rejects_tampered_installer_and_unsigned_version_claim() {
+        let key = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZGREZDMDhGQ0EyOTQwRDEKUldUUlFDbktqOERmLzlxNW5tNWFKN0JIcjZxMllsaUdZV2RnZG5XbTNlZitWT1JDNWI3Q242eDUK";
+        let signature = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUUlFDbktqOERmLzVqcGNKeFpMeWlFTkVjUnRueDBwZG9MRENBMlRWU3h6aDBYOVRzaXJDRTVkWTN6cVhUeVlNbXZ2NkRscFpBempUa1QxZGkyc2JJTDg3cWQveFVOWVFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTE3MzAzCWZpbGU6dG0tdXBkYXRlci1zaWduYXR1cmUtZml4dHVyZQl2ZXJzaW9uOjkuOC43CkpBNjdocWp1ZHpDdjN4YU8zRTBBQ2RHRUdJS1dUTjlmNFRIWkhZRXp4YjY2V0J5TVNIbURVUmdsZXhmWE5DVzAyMHdWSXpzRndNTzFOQjV5WDJjbUFBPT0K";
+        let original = b"TunnelMaster updater test fixture";
+        assert!(verify_bytes(original, key, signature, "9.8.7", true).is_ok());
+        assert!(verify_bytes(b"tampered installer", key, signature, "9.8.7", true).is_err());
+        assert!(verify_bytes(original, key, signature, "9.8.8", true).is_err());
     }
 }

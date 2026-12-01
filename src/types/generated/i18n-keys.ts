@@ -668,6 +668,8 @@ export const translationKeys = [
   'settings.modals.misc.fields.appLogMaxCount',
   'settings.modals.misc.fields.autoCloseConnections',
   'settings.modals.misc.fields.autoCheckUpdate',
+  'settings.modals.misc.fields.autoInstallUpdate',
+  'settings.modals.misc.fields.autoInstallUpdateHint',
   'settings.modals.misc.fields.enableBuiltinEnhanced',
   'settings.modals.misc.fields.proxyLayoutColumns',
   'settings.modals.misc.fields.autoLogClean',
